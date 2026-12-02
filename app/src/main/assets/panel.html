@@ -5,397 +5,793 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>LOVELY BOY V20 PRO</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; user-select: none; }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    user-select: none;
+  }
   body {
-    background: linear-gradient(160deg, #4a1936 0%, #2a0d22 50%, #1a0716 100%);
-    color: #fff;
-    padding: 12px;
+    width: 100%;
     min-height: 100vh;
+    background: radial-gradient(circle at top left, #5c1149 0%, #240726 48%, #0f0518 100%);
+    color: #ffffff;
+    overflow-x: hidden;
+    position: relative;
   }
-  .card {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 130, 190, 0.28);
-    border-radius: 16px;
+  #animeBgCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .glass-shell {
+    position: relative;
+    z-index: 2;
     padding: 12px;
-    margin-bottom: 10px;
-    backdrop-filter: blur(10px);
-    box-shadow: 0 4px 15px rgba(0,0,0,0.35);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
-  .header { display: flex; align-items: center; justify-content: space-between; }
-  .brand { display: flex; align-items: center; gap: 10px; }
-  .avatar {
-    width: 44px; height: 44px; border-radius: 50%;
-    background: linear-gradient(135deg, #ff2a85, #ff7eb3);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 22px; border: 2px solid #ffd700;
+  .crystal-glass {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 182, 222, 0.05) 100%);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    border-top: 1px solid rgba(255, 255, 255, 0.52);
+    border-left: 1px solid rgba(255, 255, 255, 0.42);
+    border-radius: 18px;
+    padding: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.25);
   }
-  .title-wrap h2 { font-size: 15px; font-weight: 800; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; }
-  .badge { background: #ff1e7a; font-size: 10px; padding: 2px 7px; border-radius: 10px; }
-  .title-wrap p { font-size: 11px; color: #f3b8d4; }
-  .dots { display: flex; gap: 6px; }
-  .dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; }
-  
-  .status-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; font-weight: 700; }
-  .status-left { display: flex; align-items: center; gap: 8px; }
-  .led { width: 10px; height: 10px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; }
-  
-  .god-btn {
-    width: 100%; padding: 11px; border: none; border-radius: 12px;
-    background: linear-gradient(90deg, #ff1e56, #ffac41);
-    color: #fff; font-weight: 800; font-size: 13px; letter-spacing: 0.4px;
-    box-shadow: 0 4px 15px rgba(255, 30, 86, 0.5); cursor: pointer; margin-bottom: 10px;
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
   }
-  .god-btn:active { transform: scale(0.98); }
-
-  .preset-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .preset-btn {
-    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
-    color: #fff; padding: 8px 4px; border-radius: 10px; font-size: 11px; font-weight: 700;
-    cursor: pointer; text-align: center;
+  .brand-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
-  .preset-btn.active { background: linear-gradient(135deg, #ff2a85, #b81d65); border-color: #ff9ec7; }
-
-  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
-  .tab-btn {
-    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18);
-    color: #f8cce0; padding: 9px 4px; border-radius: 12px; font-size: 11.5px; font-weight: 700;
+  .avatar-ring {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ff7eb9, #ff1e7a, #70d6ff);
+    padding: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 0 16px rgba(255, 77, 166, 0.75);
+  }
+  .brand-info h1 {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+  }
+  .badge {
+    background: linear-gradient(90deg, #ff2a85, #ff85c2);
+    color: #fff;
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 8px;
+    vertical-align: middle;
+  }
+  .sub-tag {
+    font-size: 10px;
+    color: #ffd1ea;
+    margin-top: 2px;
+  }
+  .led-dots {
+    display: flex;
+    gap: 6px;
+  }
+  .led-dots i {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    display: inline-block;
+    border: 1.5px solid #fff;
     cursor: pointer;
   }
-  .tab-btn.active { background: linear-gradient(90deg, #ff2e93, #ff5e7e); color: #fff; border-color: #fff; }
+  .dot-pink { background: #ff2a85; box-shadow: 0 0 8px #ff2a85; }
+  .dot-cyan { background: #00e5ff; box-shadow: 0 0 8px #00e5ff; }
+  .dot-gold { background: #ffd60a; box-shadow: 0 0 8px #ffd60a; }
 
-  .tab-content { display: none; }
-  .tab-content.active { display: block; }
-
-  .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  .sec-title { font-size: 13.5px; font-weight: 700; color: #fff; }
-  
-  input[type="checkbox"].chk {
-    appearance: none; width: 20px; height: 20px; border-radius: 6px;
-    background: rgba(255,255,255,0.2); border: 1px solid #ff85bc; cursor: pointer; position: relative;
+  .master-strip {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
   }
-  input[type="checkbox"].chk:checked { background: #ff1e7a; }
-  input[type="checkbox"].chk:checked::after {
-    content: '✔'; position: absolute; color: #fff; font-size: 13px; left: 3px; top: 0px;
+  .row-between {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
-
-  .slider-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .s-box { background: rgba(0,0,0,0.28); padding: 8px 10px; border-radius: 10px; }
-  .s-top { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 700; color: #f3b8d4; margin-bottom: 6px; }
-  .s-val { color: #fff; }
+  .live-status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .pulse-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #39ff88;
+    box-shadow: 0 0 10px #39ff88;
+  }
+  .pulse-dot.off {
+    background: #ff4d6d;
+    box-shadow: 0 0 8px #ff4d6d;
+  }
+  .visualizer-capsule {
+    background: rgba(12, 4, 18, 0.48);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 14px;
+    padding: 7px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 34px;
+  }
+  .eq-bars {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 20px;
+  }
+  .eq-bars span {
+    width: 4px;
+    height: 6px;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #70d6ff 0%, #ff4da6 100%);
+    box-shadow: 0 0 6px rgba(255, 77, 166, 0.7);
+    animation: eqPulse 0.8s infinite alternate ease-in-out;
+  }
+  @keyframes eqPulse {
+    0% { height: 4px; }
+    100% { height: 18px; }
+  }
+  .god-btn {
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #ff1e56, #ffac41);
+    color: #fff;
+    font-weight: 800;
+    font-size: 12.5px;
+    letter-spacing: 0.4px;
+    box-shadow: 0 4px 16px rgba(255, 30, 86, 0.55);
+    cursor: pointer;
+  }
+  .preset-row {
+    display: flex;
+    gap: 5px;
+  }
+  .preset-pill {
+    flex: 1;
+    padding: 7px 4px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .preset-pill.active {
+    background: linear-gradient(135deg, #ff2a85, #ff7eb9);
+    border-color: #fff;
+    box-shadow: 0 0 12px rgba(255, 42, 133, 0.65);
+  }
+  .tab-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+  .tab-btn {
+    padding: 8px 4px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffe3f3;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #ff2a85, #ff85c2);
+    color: #fff;
+    border-color: #fff;
+    box-shadow: 0 4px 14px rgba(255, 42, 133, 0.55);
+  }
+  .tab-pane {
+    display: none;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .tab-pane.active {
+    display: flex;
+  }
+  .module-card h3 {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .mini-desc {
+    font-size: 10px;
+    color: #ffd1ea;
+    display: block;
+    margin-top: 1px;
+  }
+  .dual-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 9px;
+  }
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #ffd6ec;
+    margin-bottom: 3px;
+  }
+  .slider-label b {
+    color: #70e0ff;
+  }
   input[type="range"] {
-    -webkit-appearance: none; width: 100%; height: 5px; border-radius: 5px; background: rgba(255,255,255,0.25); outline: none;
+    width: 100%;
+    accent-color: #ff2a85;
+    cursor: pointer;
+    height: 4px;
   }
-  input[type="range"]::-webkit-slider-thumb {
-    -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #ff2e93; border: 2px solid #fff; cursor: pointer;
+  .cute-switch {
+    position: relative;
+    display: inline-block;
+    width: 40px;
+    height: 21px;
+    flex-shrink: 0;
   }
+  .cute-switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 21px;
+    transition: 0.25s;
+  }
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 15px;
+    width: 15px;
+    left: 2px;
+    bottom: 2px;
+    background: #fff;
+    border-radius: 50%;
+    transition: 0.25s;
+  }
+  input:checked + .slider {
+    background: linear-gradient(90deg, #ff2a85, #ff7eb9);
+    box-shadow: 0 0 10px rgba(255, 42, 133, 0.6);
+  }
+  input:checked + .slider:before { transform: translateX(19px); }
 
-  .media-box { text-align: center; padding: 10px 0; }
-  .file-btn {
-    display: inline-block; width: 100%; padding: 12px; border-radius: 12px;
-    background: linear-gradient(90deg, #8e2de2, #ff2a85); color: #fff;
-    font-weight: 800; font-size: 13px; cursor: pointer; margin-bottom: 10px;
+  .voice-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 10px;
   }
-  video, audio { width: 100%; border-radius: 10px; margin-top: 8px; background: #000; }
+  .voice-chip {
+    padding: 10px 8px;
+    border-radius: 13px;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    background: rgba(255, 255, 255, 0.09);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .voice-chip.active { border-color: #fff; transform: translateY(-1px); }
+  .v-natural.active { background: linear-gradient(135deg, #43aa8b, #90be6d); box-shadow: 0 0 12px #43aa8b; }
+  .v-anime.active   { background: linear-gradient(135deg, #ff4da6, #ff99cc); box-shadow: 0 0 12px #ff4da6; }
+  .v-baby.active    { background: linear-gradient(135deg, #00bbf9, #70d6ff); box-shadow: 0 0 12px #00bbf9; }
+  .v-deep.active    { background: linear-gradient(135deg, #f94144, #f3722c); box-shadow: 0 0 12px #f94144; }
+  .v-chipmunk.active{ background: linear-gradient(135deg, #f9c74f, #f8961e); box-shadow: 0 0 12px #f8961e; }
+  .v-robot.active   { background: linear-gradient(135deg, #7209b7, #4361ee); box-shadow: 0 0 12px #4361ee; }
+  .v-helium.active  { background: linear-gradient(135deg, #06d6a0, #118ab2); box-shadow: 0 0 12px #06d6a0; }
+  .v-radio.active   { background: linear-gradient(135deg, #ff006e, #8338ec); box-shadow: 0 0 12px #ff006e; }
+ .btn-pink-glow {
+    display: block;
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #ff2a85, #ff7eb9);
+    color: #fff;
+    font-weight: 800;
+    font-size: 12px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(255, 42, 133, 0.55);
+  }
+  .btn-stop {
+    background: rgba(255, 60, 90, 0.35);
+    border: 1px solid #ff4d6d;
+    margin-top: 8px;
+  }
   .close-bar {
-    width: 100%; padding: 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.3);
-    background: rgba(0,0,0,0.5); color: #fff; font-weight: 700; margin-top: 6px; cursor: pointer;
+    width: 100%;
+    padding: 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(15, 5, 24, 0.65);
+    color: #fff;
+    font-weight: 800;
+    font-size: 11.5px;
+    cursor: pointer;
   }
 </style>
 </head>
 <body>
 
-  <div class="card header">
-    <div class="brand">
-      <div class="avatar">👑</div>
-      <div class="title-wrap">
-        <h2>LOVELY BOY <span class="badge">V20 PRO</span></h2>
-        <p>Creator & Mod: Lovely Boy</p>
+<canvas id="animeBgCanvas"></canvas>
+
+<div class="glass-shell">
+  <!-- TOP HEADER -->
+  <div class="crystal-glass top-bar">
+    <div class="brand-box">
+      <div class="avatar-ring">👑</div>
+      <div class="brand-info">
+        <h1>LOVELY BOY <span class="badge">V20 ULTRA</span></h1>
+        <div class="sub-tag">Sonic Overload • Crystal Audio Engine</div>
       </div>
     </div>
-    <div class="dots">
-      <div class="dot" style="background:#ff2e93" onclick="setTheme('#4a1936','#1a0716')"></div>
-      <div class="dot" style="background:#00d2ff" onclick="setTheme('#0f3443','#091926')"></div>
-      <div class="dot" style="background:#f7971e" onclick="setTheme('#3e2009','#1c0d02')"></div>
+    <div class="led-dots">
+      <i class="dot-pink" onclick="setTheme('radial-gradient(circle at top left, #5c1149 0%, #240726 48%, #0f0518 100%)')"></i>
+      <i class="dot-cyan" onclick="setTheme('radial-gradient(circle at top left, #0a3d62 0%, #0c2461 48%, #050d1a 100%)')"></i>
+      <i class="dot-gold" onclick="setTheme('radial-gradient(circle at top left, #5e2c04 0%, #2b1102 48%, #120600 100%)')"></i>
     </div>
   </div>
 
-  <div class="card">
-    <div class="status-row">
-      <div class="status-left"><span class="led" id="ledDot"></span> <span id="statusTxt">ACTIVE on WhatsApp Web</span></div>
-      <input type="checkbox" class="chk" id="masterToggle" checked onchange="syncAll()">
+  <!-- MASTER CONTROL -->
+  <div class="crystal-glass master-strip">
+    <div class="row-between">
+      <div class="live-status">
+        <span class="pulse-dot" id="pulseDot"></span>
+        <span id="statusText">ACTIVE • 512kbps Ultra Mic</span>
+      </div>
+      <label class="cute-switch">
+        <input type="checkbox" id="masterToggle" checked onchange="syncAll()">
+        <span class="slider"></span>
+      </label>
     </div>
-    <button class="god-btn" onclick="applyPreset('god')">👑 LOVELY BOY GOD-MODE (AUTO MAX POWER)</button>
-    <div class="preset-grid">
-      <button class="preset-btn" id="p-royal" onclick="applyPreset('royal')">✨ Royal</button>
-      <button class="preset-btn" id="p-overlord" onclick="applyPreset('overlord')">🔥 Overlord</button>
-      <button class="preset-btn" id="p-studio" onclick="applyPreset('studio')">🎙️ Studio</button>
-      <button class="preset-btn" id="p-echohall" onclick="applyPreset('echohall')">🌌 EchoHall</button>
+
+    <div class="visualizer-capsule">
+      <div class="eq-bars" id="eqBars">
+        <span style="animation-delay:0.1s"></span><span style="animation-delay:0.3s"></span>
+        <span style="animation-delay:0.2s"></span><span style="animation-delay:0.5s"></span>
+        <span style="animation-delay:0.15s"></span><span style="animation-delay:0.4s"></span>
+        <span style="animation-delay:0.25s"></span><span style="animation-delay:0.6s"></span>
+        <span style="animation-delay:0.1s"></span><span style="animation-delay:0.35s"></span>
+        <span style="animation-delay:0.2s"></span><span style="animation-delay:0.45s"></span>
+      </div>
+      <span style="font-size:10px; font-weight:800; color:#70d6ff;">ANTI-DUCK SUSTAIN: ON</span>
+    </div>
+
+    <button class="god-btn" onclick="applyPreset('god')">👑 LOVELY BOY GOD-MODE (MAX OVERLOAD)</button>
+
+    <div class="preset-row">
+      <button class="preset-pill" id="p-royal" onclick="applyPreset('royal')">✨ Royal</button>
+      <button class="preset-pill" id="p-overlord" onclick="applyPreset('overlord')">🔥 Overlord</button>
+      <button class="preset-pill" id="p-studio" onclick="applyPreset('studio')">🎙️ Studio</button>
+      <button class="preset-pill" id="p-echohall" onclick="applyPreset('echohall')">🌌 EchoHall</button>
     </div>
   </div>
 
-  <div class="tabs">
+  <!-- TABS -->
+  <div class="tab-strip">
     <button class="tab-btn active" onclick="openTab('sound', this)">🎛️ Sound</button>
-    <button class="tab-btn" onclick="openTab('voice', this)">🗣️ Voice</button>
+    <button class="tab-btn" onclick="openTab('voice', this)">🎭 Voice FX</button>
     <button class="tab-btn" onclick="openTab('fight', this)">⚔️ 121 Fight</button>
-    <button class="tab-btn" onclick="openTab('media', this)">🎬 Media/BG</button>
+    <button class="tab-btn" onclick="openTab('media', this)">🎬 BG Media</button>
   </div>
 
   <!-- TAB 1: SOUND -->
-  <div id="tab-sound" class="tab-content active">
-    <div class="card">
-      <div class="sec-head">
-        <span class="sec-title">⚡ Extreme Booster</span>
-        <input type="checkbox" class="chk" id="boostOn" checked onchange="syncAll()">
+  <div id="tab-sound" class="tab-pane active">
+    <div class="crystal-glass module-card">
+      <div class="row-between">
+        <div>
+          <h3>⚡ Extreme Booster & Saturation</h3>
+          <span class="mini-desc">4x Oversampled WaveShaper + Ultra Gain</span>
+        </div>
+        <label class="cute-switch">
+          <input type="checkbox" id="boostOn" checked onchange="syncAll()">
+          <span class="slider"></span>
+        </label>
       </div>
-      <div class="slider-grid">
-        <div class="s-box">
-          <div class="s-top"><span>GAIN BOOST</span><span class="s-val" id="v-gain">18 dB</span></div>
-          <input type="range" id="gain" min="0" max="36" value="18" oninput="syncAll()">
+      <div class="dual-grid">
+        <div>
+          <div class="slider-label"><span>GAIN BOOST</span><b id="v-gain">24 dB</b></div>
+          <input type="range" id="gain" min="0" max="36" value="24" oninput="syncAll()">
         </div>
-        <div class="s-box">
-          <div class="s-top"><span>LOUDNESS</span><span class="s-val" id="v-loud">3.5x</span></div>
-          <input type="range" id="loud" min="1" max="8" step="0.1" value="3.5" oninput="syncAll()">
+        <div>
+          <div class="slider-label"><span>LOUDNESS</span><b id="v-loud">12.0x</b></div>
+          <input type="range" id="loud" min="1" max="24" step="0.5" value="12" oninput="syncAll()">
         </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="sec-head">
-        <span class="sec-title">🌊 Pro Echo & Theater</span>
-        <input type="checkbox" class="chk" id="echoOn" onchange="syncAll()">
-      </div>
-      <div class="slider-grid">
-        <div class="s-box">
-          <div class="s-top"><span>ECHO DEPTH</span><span class="s-val" id="v-edepth">0.25</span></div>
-          <input type="range" id="edepth" min="0" max="0.9" step="0.05" value="0.25" oninput="syncAll()">
+        <div>
+          <div class="slider-label"><span>TUBE DRIVE</span><b id="v-drive">2.5</b></div>
+          <input type="range" id="drive" min="0" max="10" step="0.2" value="2.5" oninput="syncAll()">
         </div>
-        <div class="s-box">
-          <div class="s-top"><span>ECHO REPEAT</span><span class="s-val" id="v-erepeat">0.35</span></div>
-          <input type="range" id="erepeat" min="0" max="0.85" step="0.05" value="0.35" oninput="syncAll()">
-        </div>
-        <div class="s-box">
-          <div class="s-top"><span>DELAY TIME</span><span class="s-val" id="v-edelay">0.16s</span></div>
-          <input type="range" id="edelay" min="0.05" max="0.8" step="0.01" value="0.16" oninput="syncAll()">
-        </div>
-        <div class="s-box">
-          <div class="s-top"><span>VOICE DRIVE</span><span class="s-val" id="v-drive">0.4</span></div>
-          <input type="range" id="drive" min="0" max="1" step="0.05" value="0.4" oninput="syncAll()">
+        <div>
+          <div class="slider-label"><span>SUSTAIN LOCK</span><b id="v-sustain">40x</b></div>
+          <input type="range" id="sustainGain" min="1" max="120" step="1" value="40" oninput="syncAll()">
         </div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="sec-head">
-        <span class="sec-title">🛡️ Noise Clear & Crisp</span>
-        <input type="checkbox" class="chk" id="noiseOn" checked onchange="syncAll()">
-      </div>
-      <div class="slider-grid">
-        <div class="s-box">
-          <div class="s-top"><span>NOISE CUT</span><span class="s-val" id="v-ncut">-55 dB</span></div>
-          <input type="range" id="ncut" min="-90" max="-10" value="-55" oninput="syncAll()">
+    <div class="crystal-glass module-card">
+      <div class="row-between">
+        <div>
+          <h3>🌊 Pro Echo & Theater</h3>
+          <span class="mini-desc">Zero-Crackling Studio Delay Feedback</span>
         </div>
-        <div class="s-box">
-          <div class="s-top"><span>CRISP CLARITY</span><span class="s-val" id="v-crisp">5</span></div>
-          <input type="range" id="crisp" min="0" max="12" value="5" oninput="syncAll()">
+        <label class="cute-switch">
+          <input type="checkbox" id="echoOn" onchange="syncAll()">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="dual-grid">
+        <div>
+          <div class="slider-label"><span>ECHO WET</span><b id="v-edepth">0.25</b></div>
+          <input type="range" id="edepth" min="0" max="0.65" step="0.05" value="0.25" oninput="syncAll()">
+        </div>
+        <div>
+          <div class="slider-label"><span>FEEDBACK</span><b id="v-erepeat">0.35</b></div>
+          <input type="range" id="erepeat" min="0" max="0.75" step="0.05" value="0.35" oninput="syncAll()">
+        </div>
+        <div>
+          <div class="slider-label"><span>DELAY TIME</span><b id="v-edelay">0.08s</b></div>
+          <input type="range" id="edelay" min="0.02" max="0.45" step="0.01" value="0.08" oninput="syncAll()">
+        </div>
+        <div>
+          <div class="slider-label"><span>NOISE GATE</span><b id="v-ncut">-52 dB</b></div>
+          <input type="range" id="ncut" min="-95" max="-15" value="-52" oninput="syncAll()">
         </div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="sec-head">
-        <span class="sec-title">🎛️ Deep Bass & Tone</span>
-        <input type="checkbox" class="chk" id="bassOn" checked onchange="syncAll()">
-      </div>
-      <div class="slider-grid">
-        <div class="s-box">
-          <div class="s-top"><span>HEAVY BASS</span><span class="s-val" id="v-bass">6 dB</span></div>
-          <input type="range" id="bass" min="0" max="18" value="6" oninput="syncAll()">
+    <div class="crystal-glass module-card">
+      <div class="row-between">
+        <div>
+          <h3>🎛️ Heavy Bass & Vocal Punch</h3>
+          <span class="mini-desc">3-Band Parametric EQ Shaper</span>
         </div>
-        <div class="s-box">
-          <div class="s-top"><span>VOCAL PUNCH</span><span class="s-val" id="v-punch">4</span></div>
-          <input type="range" id="punch" min="0" max="12" value="4" oninput="syncAll()">
+        <label class="cute-switch">
+          <input type="checkbox" id="eqOn" checked onchange="syncAll()">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="dual-grid">
+        <div>
+          <div class="slider-label"><span>SUB BASS</span><b id="v-bass">10 dB</b></div>
+          <input type="range" id="bass" min="-12" max="30" value="10" oninput="syncAll()">
+        </div>
+        <div>
+          <div class="slider-label"><span>VOCAL PUNCH</span><b id="v-punch">8 dB</b></div>
+          <input type="range" id="punch" min="-12" max="30" value="8" oninput="syncAll()">
+        </div>
+        <div>
+          <div class="slider-label"><span>CRISP HIGH</span><b id="v-high">9 dB</b></div>
+          <input type="range" id="high" min="-12" max="30" value="9" oninput="syncAll()">
+        </div>
+        <div>
+          <div class="slider-label"><span>LIMITER</span><b id="v-lim">-0.5 dB</b></div>
+          <input type="range" id="lim" min="-12" max="0" step="0.5" value="-0.5" oninput="syncAll()">
         </div>
       </div>
     </div>
   </div>
 
-  <!-- TAB 2: VOICE -->
-  <div id="tab-voice" class="tab-content">
-    <div class="card">
-      <div class="sec-head"><span class="sec-title">🎭 Live Voice Tone & Modulator</span></div>
-      <div class="preset-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom:10px;">
-        <button class="preset-btn" onclick="setTone(0, 6, 4)">🎤 Normal Pro</button>
-        <button class="preset-btn" onclick="setTone(1, 14, 2)">👹 Monster Deep</button>
-        <button class="preset-btn" onclick="setTone(2, 0, 10)">🌸 Cute Crisp</button>
+  <!-- TAB 2: VOICE FX (Zero-Pop Formant & Ring Modulator) -->
+  <div id="tab-voice" class="tab-pane">
+    <div class="crystal-glass module-card">
+      <h3>🎭 Smooth Live Voice Changer</h3>
+      <span class="mini-desc">Zero-Pop DSP Formant & Modulator (Tap to Activate)</span>
+      <div class="voice-grid">
+        <button class="voice-chip v-natural active" onclick="setVoiceMode('natural', this)">🎤 Natural Pro</button>
+        <button class="voice-chip v-anime" onclick="setVoiceMode('anime', this)">🌸 Anime Cute</button>
+        <button class="voice-chip v-baby" onclick="setVoiceMode('baby', this)">🍼 Sweet Baby</button>
+        <button class="voice-chip v-deep" onclick="setVoiceMode('deep', this)">👹 Monster Deep</button>
+        <button class="voice-chip v-chipmunk" onclick="setVoiceMode('chipmunk', this)">🐿️ Chipmunk</button>
+        <button class="voice-chip v-robot" onclick="setVoiceMode('robot', this)">🤖 Cyber Robot</button>
+        <button class="voice-chip v-helium" onclick="setVoiceMode('helium', this)">🎈 Helium High</button>
+        <button class="voice-chip v-radio" onclick="setVoiceMode('radio', this)">📻 FM Radio</button>
       </div>
-      <p style="font-size:11.5px; color:#f3b8d4;">যেকোনো টোনে টাচ করলে ভয়েস ফিল্টার অটোমেটিক কল ও রেকর্ডিংয়ে সেট হয়ে যাবে।</p>
     </div>
   </div>
 
   <!-- TAB 3: 121 FIGHT -->
-  <div id="tab-fight" class="tab-content">
-    <div class="card">
-      <div class="sec-head">
-        <span class="sec-title">⚔️ 121 Non-Stop Fight Limiter</span>
-        <input type="checkbox" class="chk" id="fightOn" checked onchange="syncAll()">
+  <div id="tab-fight" class="tab-pane">
+    <div class="crystal-glass module-card">
+      <div class="row-between">
+        <div>
+          <h3>⚔️ 121 Non-Stop Fight Dominator</h3>
+          <span class="mini-desc">Anti-Duck Sustain + Dual Brickwall Compressor</span>
+        </div>
+        <label class="cute-switch">
+          <input type="checkbox" id="sustainOn" checked onchange="syncAll()">
+          <span class="slider"></span>
+        </label>
       </div>
-      <p style="font-size:12px; color:#ffd1e6; margin-bottom:10px;">
-        ফাইট করার সময় গলা ফাটবে না, চোক হবে না এবং ভলিউম একটুও কমবে না। একটানা ফুল পাওয়ার আউটপুট লক থাকবে।
-      </p>
-      <button class="god-btn" onclick="applyPreset('god')">🔥 ACTIVATE MAX FIGHT LOCK</button>
+      <div style="margin-top:10px; font-size:11px; color:#ffd6ec; line-height:1.4;">
+        Locks outgoing WebRTC audio at 512kbps with continuous anti-duck sustain so opponents cannot suppress your voice during group fights.
+      </div>
+      <button class="god-btn" style="margin-top:12px;" onclick="applyPreset('god')">🔥 LOCK MAXIMUM FIGHT POWER</button>
     </div>
   </div>
 
-  <!-- TAB 4: MEDIA / BG -->
-  <div id="tab-media" class="tab-content">
-    <div class="card media-box">
-      <div class="sec-head"><span class="sec-title">🎬 Inject Audio / Video to Mic</span></div>
-      <label class="file-btn">
-        📂 SELECT AUDIO OR VIDEO FILE
-        <input type="file" id="mediaPicker" accept="audio/*,video/*" style="display:none" onchange="loadMedia(event)">
-      </label>
-      <div class="s-box" style="margin-bottom:8px;">
-        <div class="s-top"><span>MEDIA MIC VOLUME</span><span class="s-val" id="v-mvol">100%</span></div>
-        <input type="range" id="mvol" min="0" max="200" value="100" oninput="syncMediaVol()">
+  <!-- TAB 4: BACKGROUND MEDIA MIXER -->
+  <div id="tab-media" class="tab-pane">
+    <div class="crystal-glass module-card">
+      <h3>🎬 Background Audio / Video Injector</h3>
+      <span class="mini-desc">Plays in background & mixes directly into WhatsApp Mic</span>
+      <div style="margin-top:10px;">
+        <label class="btn-pink-glow">
+          📂 SELECT AUDIO / VIDEO TO MIX IN BACKGROUND
+          <input type="file" id="bgFilePicker" accept="audio/*,video/*" style="display:none" onchange="handleBgFile(event)">
+        </label>
       </div>
-      <video id="bgVideo" controls playsinline style="display:none; max-height:180px;"></video>
-      <p id="mediaStatus" style="font-size:11.5px; color:#f3b8d4; margin-top:6px;">ফাইল সিলেক্ট করলে অটোমেটিক প্লে হবে এবং WhatsApp কল/রেকর্ডিংয়ে শোনা যাবে।</p>
+      <div style="margin-top:10px;">
+        <div class="slider-label"><span>BACKGROUND MEDIA MIC VOLUME</span><b id="v-mvol">120%</b></div>
+        <input type="range" id="mvol" min="0" max="300" value="120" oninput="syncMediaVol()">
+      </div>
+      <button class="btn-pink-glow btn-stop" onclick="stopBgMedia()">⏹ STOP BACKGROUND MEDIA</button>
+      <div id="bgStatus" style="margin-top:8px; font-size:11px; color:#70e0ff; text-align:center;">
+        No background media playing
+      </div>
     </div>
   </div>
 
-  <button class="close-bar" onclick="if(window.AndroidBridge) AndroidBridge.closePanel()">⬇ HIDE PANEL (RUN IN BACKGROUND)</button>
+  <button class="close-bar" onclick="if(window.AndroidBridge) AndroidBridge.closePanel()">⬇ MINIMIZE PANEL (KEEP RUNNING)</button>
+</div>
 
 <script>
-  function setTheme(c1, c2) {
-    document.body.style.background = `linear-gradient(160deg, ${c1} 0%, ${c2} 100%)`;
+  // Live Pink & Cyan Particle + Rain Canvas Animation
+  (function initCanvas() {
+    const canvas = document.getElementById('animeBgCanvas');
+    const ctx = canvas.getContext('2d');
+    let w, h;
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const drops = Array.from({ length: 45 }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      len: 10 + Math.random() * 18,
+      speed: 2.5 + Math.random() * 4,
+      color: Math.random() > 0.5 ? 'rgba(255, 77, 166, 0.35)' : 'rgba(112, 214, 255, 0.35)'
+    }));
+
+    const orbs = Array.from({ length: 18 }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: 2 + Math.random() * 4,
+      vy: -0.4 - Math.random() * 0.8,
+      vx: (Math.random() - 0.5) * 0.6,
+      color: Math.random() > 0.5 ? 'rgba(255, 42, 133, 0.55)' : 'rgba(0, 229, 255, 0.5)'
+    }));
+
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+      for (const d of drops) {
+        ctx.strokeStyle = d.color;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(d.x, d.y);
+        ctx.lineTo(d.x - 2, d.y + d.len);
+        ctx.stroke();
+        d.y += d.speed;
+        if (d.y > h) { d.y = -20; d.x = Math.random() * w; }
+      }
+      for (const o of orbs) {
+        ctx.fillStyle = o.color;
+        ctx.beginPath();
+        ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+        ctx.fill();
+        o.y += o.vy;
+        o.x += o.vx;
+        if (o.y < -10) { o.y = h + 10; o.x = Math.random() * w; }
+      }
+      requestAnimationFrame(draw);
+    }
+    draw();
+  })();
+
+  let currentVoiceMode = 'natural';
+
+  function setTheme(bg) {
+    document.body.style.background = bg;
   }
 
   function openTab(id, el) {
-    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.getElementById('tab-' + id).classList.add('active');
     el.classList.add('active');
   }
 
+  function setVoiceMode(mode, el) {
+    currentVoiceMode = mode;
+    document.querySelectorAll('.voice-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    syncAll();
+  }
+
   function applyPreset(mode) {
-    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
-    const btn = document.getElementById('p-' + mode);
-    if(btn) btn.classList.add('active');
+    document.querySelectorAll('.preset-pill').forEach(p => p.classList.remove('active'));
+    const pill = document.getElementById('p-' + mode);
+    if (pill) pill.classList.add('active');
 
     document.getElementById('masterToggle').checked = true;
     document.getElementById('boostOn').checked = true;
-    document.getElementById('noiseOn').checked = true;
-    document.getElementById('bassOn').checked = true;
+    document.getElementById('eqOn').checked = true;
+    document.getElementById('sustainOn').checked = true;
 
     if (mode === 'god') {
-      document.getElementById('gain').value = 30;
-      document.getElementById('loud').value = 6.5;
-      document.getElementById('echoOn').checked = false;
-      document.getElementById('bass').value = 10;
-      document.getElementById('punch').value = 9;
-      document.getElementById('crisp').value = 8;
-      document.getElementById('fightOn').checked = true;
-    } else if (mode === 'royal') {
-      document.getElementById('gain').value = 22;
-      document.getElementById('loud').value = 4.5;
-      document.getElementById('echoOn').checked = true;
-      document.getElementById('edepth').value = 0.20;
-      document.getElementById('erepeat').value = 0.25;
-      document.getElementById('bass').value = 8;
-    } else if (mode === 'overlord') {
       document.getElementById('gain').value = 34;
-      document.getElementById('loud').value = 7.5;
-      document.getElementById('echoOn').checked = false;
+      document.getElementById('loud').value = 22;
+      document.getElementById('drive').value = 4.5;
+      document.getElementById('sustainGain').value = 90;
       document.getElementById('bass').value = 14;
-      document.getElementById('punch').value = 11;
-    } else if (mode === 'studio') {
-      document.getElementById('gain').value = 16;
-      document.getElementById('loud').value = 3.0;
+      document.getElementById('punch').value = 12;
+      document.getElementById('high').value = 11;
       document.getElementById('echoOn').checked = false;
-      document.getElementById('crisp').value = 10;
-      document.getElementById('bass').value = 5;
-    } else if (mode === 'echohall') {
-      document.getElementById('gain').value = 20;
-      document.getElementById('loud').value = 4.0;
+    } else if (mode === 'royal') {
+      document.getElementById('gain').value = 24;
+      document.getElementById('loud').value = 12;
+      document.getElementById('drive').value = 1.8;
       document.getElementById('echoOn').checked = true;
-      document.getElementById('edepth').value = 0.55;
+      document.getElementById('edepth').value = 0.22;
+      document.getElementById('erepeat').value = 0.30;
+    } else if (mode === 'overlord') {
+      document.getElementById('gain').value = 36;
+      document.getElementById('loud').value = 24;
+      document.getElementById('drive').value = 6.0;
+      document.getElementById('sustainGain').value = 110;
+      document.getElementById('bass').value = 18;
+      document.getElementById('punch').value = 14;
+      document.getElementById('echoOn').checked = false;
+    } else if (mode === 'studio') {
+      document.getElementById('gain').value = 18;
+      document.getElementById('loud').value = 8;
+      document.getElementById('drive').value = 0.8;
+      document.getElementById('bass').value = 6;
+      document.getElementById('punch').value = 8;
+      document.getElementById('high').value = 10;
+      document.getElementById('echoOn').checked = false;
+    } else if (mode === 'echohall') {
+      document.getElementById('gain').value = 22;
+      document.getElementById('loud').value = 10;
+      document.getElementById('echoOn').checked = true;
+      document.getElementById('edepth').value = 0.45;
       document.getElementById('erepeat').value = 0.50;
-      document.getElementById('edelay').value = 0.25;
+      document.getElementById('edelay').value = 0.14;
     }
     syncAll();
   }
 
-  function setTone(t, bassVal, crispVal) {
-    document.getElementById('bass').value = bassVal;
-    document.getElementById('crisp').value = crispVal;
-    syncAll();
-  }
-
   function syncAll() {
+    const master = document.getElementById('masterToggle').checked;
+    const boostOn = document.getElementById('boostOn').checked;
+    const eqOn = document.getElementById('eqOn').checked;
+
+    const gainDb = boostOn ? parseFloat(document.getElementById('gain').value) : 0;
+    const loudness = boostOn ? parseFloat(document.getElementById('loud').value) : 1;
+    const drive = boostOn ? parseFloat(document.getElementById('drive').value) : 0;
+    const sustainMaxGain = parseFloat(document.getElementById('sustainGain').value);
+
+    const reverbEnabled = document.getElementById('echoOn').checked;
+    const reverbWet = parseFloat(document.getElementById('edepth').value);
+    const reverbFeedback = parseFloat(document.getElementById('erepeat').value);
+    const reverbDelay = parseFloat(document.getElementById('edelay').value);
+    const noiseGateDb = parseFloat(document.getElementById('ncut').value);
+
+    const lowShelfDb = eqOn ? parseFloat(document.getElementById('bass').value) : 0;
+    const presenceDb = eqOn ? parseFloat(document.getElementById('punch').value) : 0;
+    const highShelfDb = eqOn ? parseFloat(document.getElementById('high').value) : 0;
+    const limiterDb = parseFloat(document.getElementById('lim').value);
+    const sustain = document.getElementById('sustainOn').checked;
+
+    document.getElementById('v-gain').innerText = gainDb + ' dB';
+    document.getElementById('v-loud').innerText = loudness.toFixed(1) + 'x';
+    document.getElementById('v-drive').innerText = drive.toFixed(1);
+    document.getElementById('v-sustain').innerText = sustainMaxGain + 'x';
+    document.getElementById('v-edepth').innerText = reverbWet;
+    document.getElementById('v-erepeat').innerText = reverbFeedback;
+    document.getElementById('v-edelay').innerText = reverbDelay + 's';
+    document.getElementById('v-ncut').innerText = noiseGateDb + ' dB';
+    document.getElementById('v-bass').innerText = lowShelfDb + ' dB';
+    document.getElementById('v-punch').innerText = presenceDb + ' dB';
+    document.getElementById('v-high').innerText = highShelfDb + ' dB';
+    document.getElementById('v-lim').innerText = limiterDb + ' dB';
+
+    document.getElementById('statusText').innerText = master ? 'ACTIVE • 512kbps Ultra Mic' : 'BYPASSED • Normal Mic';
+    document.getElementById('pulseDot').classList.toggle('off', !master);
+
     const cfg = {
-      master: document.getElementById('masterToggle').checked,
-      boostOn: document.getElementById('boostOn').checked,
-      gain: parseFloat(document.getElementById('gain').value),
-      loud: parseFloat(document.getElementById('loud').value),
-      echoOn: document.getElementById('echoOn').checked,
-      edepth: parseFloat(document.getElementById('edepth').value),
-      erepeat: parseFloat(document.getElementById('erepeat').value),
-      edelay: parseFloat(document.getElementById('edelay').value),
-      drive: parseFloat(document.getElementById('drive').value),
-      noiseOn: document.getElementById('noiseOn').checked,
-      ncut: parseFloat(document.getElementById('ncut').value),
-      crisp: parseFloat(document.getElementById('crisp').value),
-      bassOn: document.getElementById('bassOn').checked,
-      bass: parseFloat(document.getElementById('bass').value),
-      punch: parseFloat(document.getElementById('punch').value),
-      fightOn: document.getElementById('fightOn').checked
+      enabled: master,
+      gainDb,
+      loudness,
+      drive,
+      sustain,
+      sustainMaxGain,
+      reverbEnabled,
+      reverbWet,
+      reverbFeedback,
+      reverbDelay,
+      noiseGateDb,
+      lowShelfDb,
+      presenceDb,
+      highShelfDb,
+      limiterDb,
+      voiceMode: currentVoiceMode
     };
-
-    document.getElementById('v-gain').innerText = cfg.gain + ' dB';
-    document.getElementById('v-loud').innerText = cfg.loud + 'x';
-    document.getElementById('v-edepth').innerText = cfg.edepth;
-    document.getElementById('v-erepeat').innerText = cfg.erepeat;
-    document.getElementById('v-edelay').innerText = cfg.edelay + 's';
-    document.getElementById('v-drive').innerText = cfg.drive;
-    document.getElementById('v-ncut').innerText = cfg.ncut + ' dB';
-    document.getElementById('v-crisp').innerText = cfg.crisp;
-    document.getElementById('v-bass').innerText = cfg.bass + ' dB';
-    document.getElementById('v-punch').innerText = cfg.punch;
-
-    document.getElementById('statusTxt').innerText = cfg.master ? 'ACTIVE on WhatsApp Web' : 'BYPASSED (Normal Mic)';
-    document.getElementById('ledDot').style.background = cfg.master ? '#4ade80' : '#f87171';
 
     if (window.AndroidBridge) {
       AndroidBridge.updateConfig(JSON.stringify(cfg));
     }
   }
 
-  function loadMedia(e) {
+  function handleBgFile(e) {
     const file = e.target.files[0];
     if (!file) return;
-    const url = URL.createObjectURL(file);
-    const vid = document.getElementById('bgVideo');
-    vid.src = url;
-    vid.style.display = 'block';
-    vid.play();
-    document.getElementById('mediaStatus').innerText = 'Playing & Mixing to Mic: ' + file.name;
-    if (window.AndroidBridge) {
-      AndroidBridge.notifyMediaActive(true);
-    }
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      const dataUrl = evt.target.result;
+      document.getElementById('bgStatus').innerText = 'Streaming to Mic: ' + file.name;
+      if (window.AndroidBridge) {
+        AndroidBridge.playBgMediaData(dataUrl, file.name);
+      }
+    };
+    reader.readAsDataURL(file);
   }
 
   function syncMediaVol() {
     const v = document.getElementById('mvol').value;
     document.getElementById('v-mvol').innerText = v + '%';
-    const vid = document.getElementById('bgVideo');
-    vid.volume = Math.min(1, v / 100);
     if (window.AndroidBridge) {
-      AndroidBridge.setMediaGain(v / 100);
+      AndroidBridge.setBgMediaGain(v / 100);
+    }
+  }
+
+  function stopBgMedia() {
+    document.getElementById('bgStatus').innerText = 'Background media stopped';
+    if (window.AndroidBridge) {
+      AndroidBridge.stopBgMedia();
     }
   }
 
   window.onload = syncAll;
 </script>
 </body>
-        </html>
-  
+</html>
