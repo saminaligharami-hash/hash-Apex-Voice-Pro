@@ -110,9 +110,7 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> filePathCallback, FileChooserParams fileChooserParams) {
-                if (fileUploadCallback != null) {
-                    fileUploadCallback.onReceiveValue(null);
-                }
+                if (fileUploadCallback != null) fileUploadCallback.onReceiveValue(null);
                 fileUploadCallback = filePathCallback;
                 Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
@@ -126,7 +124,7 @@ public class MainActivity extends AppCompatActivity {
         FrameLayout.LayoutParams panelParams = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
         );
-        panelParams.setMargins(24, 90, 24, 60);
+        panelParams.setMargins(20, 80, 20, 50);
         panelContainer.addView(panelWebView, panelParams);
         rootLayout.addView(panelContainer);
 
@@ -198,13 +196,29 @@ public class MainActivity extends AppCompatActivity {
         }
 
         @JavascriptInterface
-        public void closePanel() {
-            runOnUiThread(() -> panelContainer.setVisibility(View.GONE));
+        public void playBgMediaData(String dataUrl, String fileName) {
+            runOnUiThread(() -> {
+                waWebView.evaluateJavascript("if(window.__PLAY_BG_MEDIA__) window.__PLAY_BG_MEDIA__('" + dataUrl + "');", null);
+                Toast.makeText(MainActivity.this, "Mixing in Background: " + fileName, Toast.LENGTH_SHORT).show();
+            });
         }
 
         @JavascriptInterface
-        public void notifyMediaActive(boolean active) {
-            runOnUiThread(() -> Toast.makeText(MainActivity.this, "Media/BG Audio Active!", Toast.LENGTH_SHORT).show());
+        public void setBgMediaGain(float gain) {
+            runOnUiThread(() -> waWebView.evaluateJavascript("if(window.__SET_BG_GAIN__) window.__SET_BG_GAIN__(" + gain + ");", null));
+        }
+
+        @JavascriptInterface
+        public void stopBgMedia() {
+            runOnUiThread(() -> {
+                waWebView.evaluateJavascript("if(window.__STOP_BG_MEDIA__) window.__STOP_BG_MEDIA__();", null);
+                Toast.makeText(MainActivity.this, "Background Media Stopped", Toast.LENGTH_SHORT).show();
+            });
+        }
+
+        @JavascriptInterface
+        public void closePanel() {
+            runOnUiThread(() -> panelContainer.setVisibility(View.GONE));
         }
     }
 
@@ -218,4 +232,4 @@ public class MainActivity extends AppCompatActivity {
             super.onBackPressed();
         }
     }
-                    }
+            }
