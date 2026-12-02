@@ -1,4 +1,4 @@
-package com.apex.voicepro;
+package com.lovelyboy.apexfightpro;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
@@ -8,7 +8,6 @@ import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
@@ -24,7 +23,6 @@ import android.widget.FrameLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
@@ -54,7 +52,6 @@ public class MainActivity extends AppCompatActivity {
         FrameLayout rootLayout = new FrameLayout(this);
         rootLayout.setBackgroundColor(Color.BLACK);
 
-        // 1. WhatsApp Web View
         waWebView = new WebView(this);
         setupWebSettings(waWebView, true);
         waWebView.setWebViewClient(new WebViewClient() {
@@ -73,11 +70,9 @@ public class MainActivity extends AppCompatActivity {
             }
         });
         rootLayout.addView(waWebView, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
         ));
 
-        // 2. Floating Pro Button (👑 LOVELY BOY)
         TextView floatBtn = new TextView(this);
         floatBtn.setText("👑 LOVELY BOY");
         floatBtn.setTextColor(Color.WHITE);
@@ -93,14 +88,12 @@ public class MainActivity extends AppCompatActivity {
         floatBtn.setElevation(16f);
 
         FrameLayout.LayoutParams btnParams = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
         );
         btnParams.gravity = Gravity.BOTTOM | Gravity.END;
         btnParams.setMargins(0, 0, 32, 180);
         rootLayout.addView(floatBtn, btnParams);
 
-        // 3. Control Panel Overlay Container
         panelContainer = new FrameLayout(this);
         panelContainer.setBackgroundColor(Color.parseColor("#CC000000"));
         panelContainer.setVisibility(View.GONE);
@@ -124,27 +117,22 @@ public class MainActivity extends AppCompatActivity {
                 Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 intent.setType("*/*");
-                String[] mimeTypes = {"audio/*", "video/*"};
-                intent.putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes);
+                intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"audio/*", "video/*"});
                 startActivityForResult(Intent.createChooser(intent, "Select Audio or Video"), FILE_CHOOSER_REQ);
                 return true;
             }
         });
 
         FrameLayout.LayoutParams panelParams = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
         );
         panelParams.setMargins(24, 90, 24, 60);
         panelContainer.addView(panelWebView, panelParams);
         rootLayout.addView(panelContainer);
 
         floatBtn.setOnClickListener(v -> {
-            if (panelContainer.getVisibility() == View.VISIBLE) {
-                panelContainer.setVisibility(View.GONE);
-            } else {
-                panelContainer.setVisibility(View.VISIBLE);
-            }
+            boolean visible = panelContainer.getVisibility() == View.VISIBLE;
+            panelContainer.setVisibility(visible ? View.GONE : View.VISIBLE);
         });
 
         setContentView(rootLayout);
@@ -165,9 +153,6 @@ public class MainActivity extends AppCompatActivity {
             s.setUserAgentString("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36");
             s.setUseWideViewPort(true);
             s.setLoadWithOverviewMode(true);
-            s.setSupportZoom(true);
-            s.setBuiltInZoomControls(true);
-            s.setDisplayZoomControls(false);
         }
     }
 
@@ -176,28 +161,18 @@ public class MainActivity extends AppCompatActivity {
         try (InputStream is = getAssets().open(fileName);
              BufferedReader br = new BufferedReader(new InputStreamReader(is))) {
             String line;
-            while ((line = br.readLine()) != null) {
-                sb.append(line).append("\n");
-            }
+            while ((line = br.readLine()) != null) sb.append(line).append("\n");
         } catch (Exception ignored) {}
         return sb.toString();
     }
 
     private void checkPermissions() {
-        String[] perms = {
-                Manifest.permission.RECORD_AUDIO,
-                Manifest.permission.MODIFY_AUDIO_SETTINGS,
-                Manifest.permission.CAMERA
-        };
+        String[] perms = {Manifest.permission.RECORD_AUDIO, Manifest.permission.MODIFY_AUDIO_SETTINGS, Manifest.permission.CAMERA};
         boolean need = false;
         for (String p : perms) {
-            if (ContextCompat.checkSelfPermission(this, p) != PackageManager.PERMISSION_GRANTED) {
-                need = true;
-            }
+            if (ContextCompat.checkSelfPermission(this, p) != PackageManager.PERMISSION_GRANTED) need = true;
         }
-        if (need) {
-            ActivityCompat.requestPermissions(this, perms, PERMISSION_REQ);
-        }
+        if (need) ActivityCompat.requestPermissions(this, perms, PERMISSION_REQ);
     }
 
     @Override
@@ -231,11 +206,6 @@ public class MainActivity extends AppCompatActivity {
         public void notifyMediaActive(boolean active) {
             runOnUiThread(() -> Toast.makeText(MainActivity.this, "Media/BG Audio Active!", Toast.LENGTH_SHORT).show());
         }
-
-        @JavascriptInterface
-        public void setMediaGain(float gain) {
-            // Handled inside panel media player
-        }
     }
 
     @Override
@@ -248,4 +218,4 @@ public class MainActivity extends AppCompatActivity {
             super.onBackPressed();
         }
     }
-}
+                    }
